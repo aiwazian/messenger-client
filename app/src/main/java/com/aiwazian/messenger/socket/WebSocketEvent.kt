@@ -16,6 +16,7 @@ import com.aiwazian.messenger.domain.Message
 import com.aiwazian.messenger.domain.MessagePinPayload
 import com.aiwazian.messenger.domain.NewCommentPayload
 import com.aiwazian.messenger.domain.PinChatPayload
+import com.aiwazian.messenger.domain.PostViewedPayload
 import com.aiwazian.messenger.domain.PresencePayload
 import com.aiwazian.messenger.domain.ReadMessagePayload
 import com.aiwazian.messenger.domain.ScheduledMessagesPayload
@@ -143,6 +144,12 @@ sealed interface WebSocketEvent<Dto : Any, Domain : Any> {
         override val eventName = "chat:unread"
         override val deserializer = ChatUnreadPayload.serializer()
         override val mapper: (ChatUnreadPayload) -> ChatUnreadPayload = { it }
+    }
+
+    data object PostViewed : WebSocketEvent<PostViewedPayload, PostViewedPayload> {
+        override val eventName = "message:views"
+        override val deserializer = PostViewedPayload.serializer()
+        override val mapper: (PostViewedPayload) -> PostViewedPayload = { it }
     }
     
     data object UserOnline : WebSocketEvent<PresencePayload, PresencePayload> {

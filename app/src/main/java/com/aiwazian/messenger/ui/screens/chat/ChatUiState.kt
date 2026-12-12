@@ -11,6 +11,7 @@ import com.aiwazian.messenger.domain.MessageReadInfo
 import com.aiwazian.messenger.domain.MessageReplyPreview
 import com.aiwazian.messenger.domain.MessageSearchHit
 import com.aiwazian.messenger.domain.PinnedMessage
+import com.aiwazian.messenger.enums.ChannelType
 import com.aiwazian.messenger.playback.MusicRepeatMode
 import com.aiwazian.messenger.ui.components.topBar.TopBarAction
 import com.aiwazian.messenger.ui.screens.chat.paging.ScrollTarget
@@ -61,6 +62,7 @@ data class ChatUiState(
     val noCopy: Boolean = false,
     val peerNoCopy: Boolean = false,
     val commentsEnabled: Boolean = false,
+    val channelType: ChannelType? = null,
     val isRecording: Boolean = false,
     val isRecordingLocked: Boolean = false,
     val recordingDurationMs: Long = 0L,

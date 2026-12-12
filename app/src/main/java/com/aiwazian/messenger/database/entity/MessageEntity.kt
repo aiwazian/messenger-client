@@ -41,6 +41,8 @@ data class MessageEntity(
     @ColumnInfo(defaultValue = "0") val isEdited: Boolean = false,
     @ColumnInfo(defaultValue = "0") val commentsCount: Int = 0,
     @ColumnInfo(defaultValue = "0") val silent: Boolean = false,
+    @ColumnInfo(defaultValue = "0") val views: Long = 0,
+    @ColumnInfo(defaultValue = "0") val viewedByMe: Boolean = false,
     val stickerId: Long? = null,
     val stickerPackId: Long? = null,
     val stickerFileId: String? = null,

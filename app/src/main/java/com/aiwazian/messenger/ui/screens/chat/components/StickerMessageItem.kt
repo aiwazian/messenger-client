@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,13 +36,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aiwazian.messenger.R
 import com.aiwazian.messenger.domain.Sticker
 import com.aiwazian.messenger.enums.MessageStatus
 import com.aiwazian.messenger.ui.components.AnimatedStickerImage
 import com.aiwazian.messenger.ui.components.isVideoMediaUrl
 import com.aiwazian.messenger.ui.components.topBar.DropdownMenuAction
+import com.aiwazian.messenger.utils.compactCount
 
 private val STICKER_MESSAGE_SIZE = 180.dp
 private const val FOOTER_SCRIM_ALPHA = 0.2f
@@ -57,6 +61,7 @@ fun StickerMessageItem(
     onStickerClick: () -> Unit,
     modifier: Modifier = Modifier,
     isPinned: Boolean = false,
+    views: Long? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     replyContent: (@Composable () -> Unit)? = null
 ) {
@@ -107,7 +112,8 @@ fun StickerMessageItem(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(4.dp),
-                    isPinned = isPinned
+                    isPinned = isPinned,
+                    views = views
                 )
             }
 
@@ -136,7 +142,8 @@ fun StickerMessageFooter(
     isRead: Boolean?,
     status: MessageStatus,
     modifier: Modifier = Modifier,
-    isPinned: Boolean = false
+    isPinned: Boolean = false,
+    views: Long? = null
 ) {
     Row(
         modifier = modifier
@@ -153,6 +160,24 @@ fun StickerMessageFooter(
                     .rotate(45f)
                     .size(10.dp),
                 tint = Color.White
+            )
+        }
+
+        if (views != null && views > 0) {
+            val count = views.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+
+            Icon(
+                imageVector = Icons.Rounded.Visibility,
+                contentDescription = pluralStringResource(R.plurals.views_count, count, count),
+                modifier = Modifier.size(12.dp),
+                tint = Color.White
+            )
+
+            Text(
+                text = compactCount(count),
+                fontSize = 10.sp,
+                lineHeight = 10.sp,
+                color = Color.White
             )
         }
 

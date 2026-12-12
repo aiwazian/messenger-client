@@ -61,5 +61,7 @@ data class Message(
     val commentsCount: Int = 0,
     val sticker: MessageSticker? = null,
     val contact: MessageContact? = null,
-    val silent: Boolean = false
+    val silent: Boolean = false,
+    val views: Long = 0,
+    val viewedByMe: Boolean = false
 )

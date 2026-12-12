@@ -62,6 +62,7 @@ private suspend fun ChatViewModel.loadChannelInfo(chatId: Long, myId: Long) {
                 avatarUri = channel.avatars.firstOrNull()?.uri,
                 noCopy = channel.noCopy,
                 commentsEnabled = channel.commentsEnabled,
+                channelType = channel.channelType,
                 topBarActions = createTopBarActions(
                     channel.ownerId == myId,
                     channel.isSubscribed,

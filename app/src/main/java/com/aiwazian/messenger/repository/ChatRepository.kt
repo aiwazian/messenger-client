@@ -793,6 +793,14 @@ class ChatRepository @Inject constructor(
             false
         }
     }
+
+    suspend fun markPostViewed(chatId: Long, messageId: Long) {
+        messageDao.markViewedUpTo(chatId, messageId)
+    }
+
+    suspend fun updatePostViews(messageId: Long, views: Long) {
+        messageDao.updateViews(messageId, views)
+    }
     
     suspend fun markAllAsRead(chatId: Long): Boolean {
         return try {

@@ -71,7 +71,7 @@ import com.aiwazian.messenger.database.migration.RenameFcmTokenToInstallationId
         MessagePinEntity::class,
         ProxyEntity::class
     ],
-    version = 73,
+    version = 74,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 38, to = 39),
@@ -108,6 +108,7 @@ import com.aiwazian.messenger.database.migration.RenameFcmTokenToInstallationId
         AutoMigration(from = 70, to = 71),
         AutoMigration(from = 71, to = 72),
         AutoMigration(from = 72, to = 73),
+        AutoMigration(from = 73, to = 74),
     ]
 )
 @ColumnTypeConverters(Converters::class)
