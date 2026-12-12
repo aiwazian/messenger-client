@@ -23,8 +23,8 @@ android {
         applicationId = "com.aiwazian.messenger"
         minSdk = 30
         targetSdk = 37
-        versionCode = 75
-        versionName = "1.29.2"
+        versionCode = 76
+        versionName = "1.29.3"
     }
     
     buildTypes {

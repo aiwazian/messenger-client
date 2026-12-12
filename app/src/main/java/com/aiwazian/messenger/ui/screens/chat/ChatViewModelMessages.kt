@@ -10,6 +10,7 @@ import com.aiwazian.messenger.R
 import com.aiwazian.messenger.domain.Message
 import com.aiwazian.messenger.domain.MessageReadInfo
 import com.aiwazian.messenger.enums.AttachmentType
+import com.aiwazian.messenger.enums.ChatType
 import com.aiwazian.messenger.enums.DownloadStatus
 import com.aiwazian.messenger.enums.FileAction
 import com.aiwazian.messenger.ui.screens.chat.paging.MessageWindowPager
@@ -336,8 +337,13 @@ private fun ChatViewModel.highlightMessage(messageId: Long) {
 internal fun ChatViewModel.onMessagesSeen(messageId: Long) {
     if (messageId <= reportedReadUpToId) return
     reportedReadUpToId = messageId
+
+    val chatId = _uiState.value.chatId
+    val isChannel = ChatType.fromId(chatId) == ChatType.CHANNEL
+
     viewModelScope.launch {
-        chatRepository.markReadUpTo(_uiState.value.chatId, messageId)
+        if (isChannel) chatRepository.markPostViewed(chatId, messageId)
+        chatRepository.markReadUpTo(chatId, messageId)
     }
 }
 

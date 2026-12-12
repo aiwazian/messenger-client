@@ -9,6 +9,7 @@ import com.aiwazian.messenger.domain.MessageReadInfo
 import com.aiwazian.messenger.domain.MessageReplyPreview
 import com.aiwazian.messenger.domain.MessageSticker
 import com.aiwazian.messenger.enums.AttachmentType
+import com.aiwazian.messenger.enums.ChatType
 import com.aiwazian.messenger.enums.ForwardSourceAccess
 import com.aiwazian.messenger.enums.MessageType
 import com.aiwazian.messenger.network.dto.MessageAttachmentDto
@@ -44,7 +45,9 @@ fun MessageDto.toDomain(): Message = Message(
         )
     },
     sticker = sticker?.toDomain(),
-    contact = contact?.toDomain()
+    contact = contact?.toDomain(),
+    views = views ?: 0L,
+    viewedByMe = isRead == true && ChatType.fromId(chatId) == ChatType.CHANNEL
 )
 
 fun MessageStickerDto.toDomain() = MessageSticker(
@@ -146,7 +149,9 @@ fun MessageEntity.toDomain(attachments: List<MessageAttachment> = emptyList()) =
         )
     },
     contact = contact,
-    silent = silent
+    silent = silent,
+    views = views,
+    viewedByMe = viewedByMe
 )
 
 fun Message.toEntity() = MessageEntity(
@@ -184,7 +189,9 @@ fun Message.toEntity() = MessageEntity(
         ?.takeIf { it.isNotEmpty() }
         ?.joinToString(","),
     contact = contact,
-    silent = silent
+    silent = silent,
+    views = views,
+    viewedByMe = viewedByMe
 )
 
 private fun String?.toAttachmentTypes(): List<AttachmentType> = this

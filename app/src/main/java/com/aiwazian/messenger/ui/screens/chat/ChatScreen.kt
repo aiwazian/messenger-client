@@ -352,6 +352,7 @@ fun ChatScreen(
     
     LaunchedEffect(listState, uiState.myId) {
         snapshotFlow {
+            val isChannel = ChatType.fromId(uiState.chatId) == ChatType.CHANNEL
             val layoutInfo = listState.layoutInfo
             val viewportStart = layoutInfo.viewportStartOffset
             val viewportEnd = layoutInfo.viewportEndOffset
@@ -368,7 +369,8 @@ fun ChatScreen(
                 val chatItem = uiState.chatItems.getOrNull(info.index - 1)
                 (chatItem as? ChatItem.MessageItem)?.message
             }.filter { message ->
-                message.id > 0 && !message.isRead && message.senderId != uiState.myId
+                val isUnseen = if (isChannel) !message.viewedByMe else !message.isRead
+                message.id > 0 && isUnseen && (isChannel || message.senderId != uiState.myId)
             }.maxOfOrNull { it.id }
         }.distinctUntilChanged()
             .collect { messageId ->

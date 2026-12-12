@@ -19,26 +19,14 @@ import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForwardIos
-import androidx.compose.material.icons.rounded.ChatBubble
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Downloading
-import androidx.compose.material.icons.rounded.EditCalendar
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,14 +37,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,45 +53,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
-import coil3.gif.GifDecoder
-import coil3.request.ImageRequest
-import coil3.video.VideoFrameDecoder
-import coil3.video.videoFrameMillis
 import com.aiwazian.messenger.R
 import com.aiwazian.messenger.domain.AudioTrackMetadata
 import com.aiwazian.messenger.domain.MessageAttachment
 import com.aiwazian.messenger.domain.MessageReadInfo
 import com.aiwazian.messenger.enums.AttachmentType
 import com.aiwazian.messenger.enums.ChatType
-import com.aiwazian.messenger.enums.DownloadStatus
 import com.aiwazian.messenger.enums.FileAction
 import com.aiwazian.messenger.enums.MessageType
-import com.aiwazian.messenger.extensions.formatFileSize
-import com.aiwazian.messenger.extensions.getDuration
 import com.aiwazian.messenger.extensions.isAudioFile
-import com.aiwazian.messenger.extensions.sharedElement
-import com.aiwazian.messenger.extensions.toInstance
-import com.aiwazian.messenger.extensions.toPrettyTime
 import com.aiwazian.messenger.ui.app.AppDropdownMenu
 import com.aiwazian.messenger.ui.app.AppDropdownMenuItem
 import com.aiwazian.messenger.ui.components.ChatAvatar
 import com.aiwazian.messenger.ui.components.chatMediaKey
-import com.aiwazian.messenger.ui.components.formatDuration
-import com.aiwazian.messenger.ui.components.mediaTransitionOrigin
-import com.aiwazian.messenger.ui.components.topBar.DropdownMenuAction
 import com.aiwazian.messenger.ui.screens.chat.ChatEmojiViewModel
 import com.aiwazian.messenger.ui.screens.chat.ChatItem
 import com.aiwazian.messenger.ui.screens.chat.ChatStickersViewModel
 import com.aiwazian.messenger.utils.EmojiLink
 import com.aiwazian.messenger.utils.StickerLink
-import com.aiwazian.messenger.utils.UiText
-import com.aiwazian.messenger.utils.compactCount
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 private val BubbleHorizontalPadding = 8.dp
 
@@ -156,6 +121,15 @@ fun MessageBubble(
     val alignment = if (item.isMine) Alignment.CenterEnd else Alignment.CenterStart
     val isSavedMessages =
         item.chatType == ChatType.PRIVATE && item.message.senderId == item.message.chatId
+
+    val forwardedFromChannel = message.forwardedFrom != null &&
+            ChatType.fromId(message.forwardedFrom.chatId) == ChatType.CHANNEL
+
+    val channelViews = when {
+        item.chatType == ChatType.CHANNEL -> message.views.takeIf { it > 0 }
+        forwardedFromChannel -> message.views.takeIf { it > 0 }
+        else -> null
+    }
     
     val stickersViewModel: ChatStickersViewModel = hiltViewModel()
     val stickersState by stickersViewModel.uiState.collectAsState()
@@ -194,6 +168,7 @@ fun MessageBubble(
                     messageSticker?.let { stickersViewModel.openPack(it.packId) }
                 },
                 isPinned = isPinned,
+                views = channelViews,
                 trailingContent = if (onCommentsClick != null) {
                     {
                         CommentCountBadge(
@@ -376,7 +351,8 @@ fun MessageBubble(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     status = message.status,
                                     isEdited = message.isEdited,
-                                    isPinned = isPinned
+                                    isPinned = isPinned,
+                                    views = channelViews
                                 )
                             }
                         }
@@ -431,7 +407,8 @@ fun MessageBubble(
                                     modifier = Modifier
                                         .align(Alignment.BottomEnd)
                                         .padding(4.dp),
-                                    isPinned = isPinned
+                                    isPinned = isPinned,
+                                    views = channelViews
                                 )
                             }
                         }
@@ -494,7 +471,8 @@ fun MessageBubble(
                                     .padding(horizontal = 8.dp, vertical = 4.dp),
                                 status = message.status,
                                 isEdited = message.isEdited,
-                                isPinned = isPinned
+                                isPinned = isPinned,
+                                views = channelViews
                             )
                         }
                     }
@@ -533,7 +511,8 @@ fun MessageBubble(
                                 },
                                 status = message.status,
                                 isEdited = message.isEdited,
-                                isPinned = isPinned
+                                isPinned = isPinned,
+                                views = channelViews
                             )
                         }
                     }

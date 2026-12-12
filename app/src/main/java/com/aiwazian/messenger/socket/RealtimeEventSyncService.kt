@@ -172,6 +172,12 @@ class RealtimeEventSyncService @Inject constructor(
                 }
             }
         }
+
+        webSocketClient.subscribeToEvent(WebSocketEvent.PostViewed) { payload ->
+            serviceScope.launch {
+                chatRepository.updatePostViews(payload.messageId, payload.views)
+            }
+        }
         
         webSocketClient.subscribeToEvent(WebSocketEvent.ChatRemoved) { payload ->
             serviceScope.launch {
