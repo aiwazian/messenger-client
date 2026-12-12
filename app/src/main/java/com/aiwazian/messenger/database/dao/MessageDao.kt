@@ -138,6 +138,22 @@ interface MessageDao {
     suspend fun decrementCommentCount(messageId: Long)
 
     @Query(
+        "UPDATE message SET viewedByMe = 1 " +
+                "WHERE chatId = :chatId AND id <= :messageId AND viewedByMe = 0 " +
+                "AND ownerId = " +
+                "(SELECT userId FROM account WHERE isCurrent = 1 ORDER BY id DESC LIMIT 1)"
+    )
+    suspend fun markViewedUpTo(chatId: Long, messageId: Long)
+
+    @Query(
+        "UPDATE message SET views = :views " +
+                "WHERE id = :messageId " +
+                "AND ownerId = " +
+                "(SELECT userId FROM account WHERE isCurrent = 1 ORDER BY id DESC LIMIT 1)"
+    )
+    suspend fun updateViews(messageId: Long, views: Long)
+
+    @Query(
         "UPDATE message SET commentsCount = 0 " +
                 "WHERE chatId = :chatId " +
                 "AND ownerId = " +

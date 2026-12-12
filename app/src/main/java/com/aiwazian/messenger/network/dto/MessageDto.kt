@@ -77,6 +77,7 @@ data class MessageDto(
     @SerialName("isEdited") val isEdited: Boolean? = null,
     @SerialName("commentsCount") val commentsCount: Int = 0,
     @SerialName("isRead") val isRead: Boolean? = null,
+    @SerialName("views") val views: Long? = null,
     @SerialName("messageType") val messageType: MessageType = MessageType.TEXT,
     @SerialName("systemEventType") val systemEventType: SystemMessageEventType? = null,
     @SerialName("attachments") val attachments: List<MessageAttachmentDto> = emptyList(),
